@@ -1,0 +1,56 @@
+# Xcode
+DerivedData/
+build/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+*.xcscmblueprint
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Xcode project user data
+*.xccheckout
+*.xcuserstate
+
+# Archives
+*.xcarchive
+
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# macOS
+.DS_Store
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.html
+fastlane/test_output
+
+# Secrets / local configuration
+*.xcconfig
+.env
+.env.*
+!.env.example
+
+# Local certificates / provisioning
+*.p12
+*.mobileprovision
+
+# IDE
+.idea/
+
+# Temporary files
+*.swp
+*.swo
+*~
