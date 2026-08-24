@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct ImageFeedApp: App {
+    private let container = AppContainer()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            FeedView(viewModel: FeedViewModel(repository: container.mediaRepository))
         }
     }
 }

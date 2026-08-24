@@ -38,7 +38,7 @@ fastlane/screenshots/**/*.html
 fastlane/test_output
 
 # Secrets / local configuration
-*.xcconfig
+Secrets.xcconfig
 .env
 .env.*
 !.env.example

@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		575ABD55303CDC200051E790 /* Secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 575ABD53303CDC200051E790 /* Secrets.xcconfig */; };
+		575ABD56303CDC200051E790 /* Config.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 575ABD52303CDC200051E790 /* Config.xcconfig */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		575ABD0D303CCF4F0051E790 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -28,11 +33,26 @@
 		575ABD0C303CCF4F0051E790 /* ImageFeedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ImageFeedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		575ABD16303CCF500051E790 /* ImageFeedUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ImageFeedUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		575ABD29303CD0A70051E790 /* Worklog.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Worklog.md; sourceTree = "<group>"; };
+		575ABD52303CDC200051E790 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		575ABD53303CDC200051E790 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		575ABD58303CDDA10051E790 /* Exceptions for "ImageFeed" folder in "ImageFeed" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 575ABCFE303CCF4D0051E790 /* ImageFeed */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		575ABD01303CCF4D0051E790 /* ImageFeed */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				575ABD58303CDDA10051E790 /* Exceptions for "ImageFeed" folder in "ImageFeed" target */,
+			);
 			path = ImageFeed;
 			sourceTree = "<group>";
 		};
@@ -81,6 +101,7 @@
 				575ABD19303CCF500051E790 /* ImageFeedUITests */,
 				575ABD00303CCF4D0051E790 /* Products */,
 				575ABD29303CD0A70051E790 /* Worklog.md */,
+				575ABD54303CDC200051E790 /* Config */,
 			);
 			sourceTree = "<group>";
 		};
@@ -92,6 +113,15 @@
 				575ABD16303CCF500051E790 /* ImageFeedUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		575ABD54303CDC200051E790 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				575ABD52303CDC200051E790 /* Config.xcconfig */,
+				575ABD53303CDC200051E790 /* Secrets.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -214,6 +244,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				575ABD55303CDC200051E790 /* Secrets.xcconfig in Resources */,
+				575ABD56303CDC200051E790 /* Config.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -273,6 +305,7 @@
 /* Begin XCBuildConfiguration section */
 		575ABD1E303CCF500051E790 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 575ABD52303CDC200051E790 /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -337,6 +370,7 @@
 		};
 		575ABD1F303CCF500051E790 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 575ABD52303CDC200051E790 /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -402,11 +436,13 @@
 				DEVELOPMENT_TEAM = VZY5MB58TF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ImageFeed/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -434,11 +470,13 @@
 				DEVELOPMENT_TEAM = VZY5MB58TF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ImageFeed/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

@@ -1,0 +1,7 @@
+#include "Secrets.xcconfig"
+
+// Performance
+//IMAGE_CACHE_MEMORY_LIMIT = 50
+//IMAGE_CACHE_DISK_LIMIT = 500
+//IMAGE_PREFETCH_WINDOW = 10
+//MAX_CONCURRENT_REQUESTS = 4
