@@ -25,6 +25,9 @@ struct PexelsResponse: Decodable {
 
 struct PexelsPhoto: Decodable {
     let id: Int
+    let width: Int
+    let height: Int
+    let alt: String?
     let src: PexelsPhotoSource
 }
 

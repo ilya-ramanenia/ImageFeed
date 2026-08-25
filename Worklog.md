@@ -1,5 +1,47 @@
 # Decisions, considerations and todo
 
+## Iteration 2
+
+Page loading and search as a second session. Fullscreen, image pipeline and cache are out of this iteration.
+
+### Pages vs images
+
+- pages are metadata: ids, urls, alt, size
+- cheap and ordered, no reason to fetch page 5 before page 4
+- do not build a scheduler around pages
+- keep a buffer (at least 2 pages), request the next when about one page remains
+- spinner at the bottom is a fallback for a fast fling, not the load trigger
+
+Images are the opposite: heavy, the useful set changes with scroll. Prefetch, cancel and priority belong there — not in this iteration.
+
+### Search
+
+- curated feed and search are two paging sessions
+- starting search must not reset the feed list or its scroll offset
+- feed grid stays mounted and hidden, search is disposable, not a tab
+- Pexels can repeat the same photo id across pages, the on-screen list must be unique by id
+
+### Decoding / downsampling
+
+Download size and decode size are different problems — not thought through in iteration 1.
+
+- `src.*` is what we download
+- decode size is what we keep in RAM
+- downsample-at-decode is a candidate when the file is larger than the cell
+- upsampling a smaller file only costs memory
+
+Decisions to make:
+- which `src.*` for grid vs fullscreen
+- whether to downsample, and to what size
+- measure on Instruments before locking cache limits
+
+### Image loading (later)
+
+- custom ImageLoader is no longer the default for this timebox
+- a library is justified for decode, coalesce, memory+disk, cancel
+- we still own: page buffer, search session, prefetch policy (visible vs upcoming), Instruments
+- `LazyImage` is NukeUI, not the decoder, resize lives in `ImagePipeline` + processors
+
 ## Focus
 
 - main focus: smoothness and UX
@@ -66,7 +108,7 @@ Decisions to make:
 - performance related parameters should be configurable
 - performance testing and tuning is a mandatory stage of the test
 - find bottlenecks through profiling and consciously optimize based on real problems
-- if we expose enough performance-related parameters and collect enough metrics, we can build an automated system to control performance and tune parameters across a matrix of different devices, network environments and other conditions; this is out of scope for the test and a future consideration for scaling the product
+- if we expose enough performance-related parameters and collect enough metrics, we can build an automated system to control performance and tune parameters across a matrix of different devices, network environments and other conditions. this is out of scope for the test and a future consideration for scaling the product
 - performance metrics (out of scope for implementation): time to first image, frame hitches / dropped frames, time from cell display to image availability, amount of downloaded data, amount of downloaded data that turned out to be unnecessary, number of images downloaded but never needed
 
 ## Prewarming
@@ -98,7 +140,7 @@ Decisions to make:
 - performance profiling and tuning
 - cache prewarming
 - keep performance-related parameters configurable
-
+- decoding size vs download size
 
 ## Future / Production Considerations
 

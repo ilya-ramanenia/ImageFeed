@@ -7,13 +7,35 @@
 
 import Foundation
 import Combine
-import SwiftUI
+
+// wait until typing pauses, not every keystroke
+private let searchDebounceDelay = Duration.milliseconds(400)
 
 @MainActor
 final class FeedViewModel: ObservableObject {
-    @Published private(set) var items: [MediaItem] = []
-    @Published private(set) var isLoading = false
-    @Published private(set) var error: Error?
+    enum Session {
+        case feed
+        case search
+    }
+
+    struct PagingState {
+        var items: [MediaItem] = []
+        var page = 1
+        var hasMore = true
+        var isLoading = false
+        var isLoadingMore = false
+        var error: Error?
+    }
+
+    // two lists: search does not replace the feed or its scroll
+    // search is thrown away when the query is cleared, not kept as a tab
+    @Published var query = ""
+    @Published private(set) var feed = PagingState()
+    @Published private(set) var search = PagingState()
+
+    var isSearching: Bool {
+        !trimmedQuery.isEmpty
+    }
 
     private let repository: MediaRepository
 
@@ -21,20 +43,132 @@ final class FeedViewModel: ObservableObject {
         self.repository = repository
     }
 
-    func load() async {
-        guard !isLoading else { return }
+    func state(for session: Session) -> PagingState {
+        session == .feed ? feed : search
+    }
 
-        isLoading = true
-        error = nil
+    func loadFeedIfNeeded() async {
+        guard feed.items.isEmpty, !feed.isLoading else { return }
+        await load(.feed)
+    }
 
-        defer {
-            isLoading = false
+    func onQueryChanged() async {
+        // empty query: keep the feed, drop search
+        guard isSearching else {
+            search = PagingState()
+            return
+        }
+        try? await Task.sleep(for: searchDebounceDelay)
+        guard !Task.isCancelled else { return }
+        await load(.search)
+    }
+
+    func load(_ session: Session) async {
+        modify(session) {
+            $0.isLoading = true
+            $0.error = nil
         }
 
         do {
-            items = try await repository.loadFeed()
+            let mediaPage = try await fetch(session, page: 1)
+            modify(session) {
+                $0.items = Self.unique(mediaPage.items)
+                $0.page = 1
+                $0.hasMore = mediaPage.hasMore
+                $0.isLoading = false
+            }
+            await fillAhead(session)
+        } catch is CancellationError {
+            modify(session) { $0.isLoading = false }
         } catch {
-            self.error = error
+            modify(session) {
+                $0.isLoading = false
+                $0.error = error
+            }
         }
+    }
+
+    func loadMore(_ session: Session) async {
+        let current = state(for: session)
+        guard !current.isLoading, !current.isLoadingMore, current.error == nil, current.hasMore else { return }
+
+        modify(session) { $0.isLoadingMore = true }
+        defer { modify(session) { $0.isLoadingMore = false } }
+
+        do {
+            let next = current.page + 1
+            let mediaPage = try await fetch(session, page: next)
+            modify(session) {
+                $0.items = Self.unique(mediaPage.items, existing: $0.items)
+                $0.page = next
+                $0.hasMore = mediaPage.hasMore
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            modify(session) { $0.error = error }
+        }
+    }
+
+    func retry(_ session: Session) async {
+        modify(session) { $0.error = nil }
+        if state(for: session).items.isEmpty {
+            await load(session)
+        } else {
+            await loadMore(session)
+        }
+    }
+
+    func onItemAppear(_ item: MediaItem, in session: Session) {
+        let current = state(for: session)
+        guard current.error == nil, current.hasMore else { return }
+        guard let index = current.items.firstIndex(where: { $0.id == item.id }) else { return }
+        // next page when one page of items is left, not when the spinner hits the screen
+        guard current.items.count - index <= AppConfig.feedPageSize else { return }
+        Task { await loadMore(session) }
+    }
+
+    private var trimmedQuery: String {
+        query.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    // pages are cheap json — keep N of them loaded, no scheduler
+    private func fillAhead(_ session: Session) async {
+        while true {
+            let current = state(for: session)
+            guard current.hasMore,
+                  current.error == nil,
+                  current.items.count < AppConfig.feedPageSize * AppConfig.minLoadedPages else {
+                return
+            }
+            await loadMore(session)
+        }
+    }
+
+    private func fetch(_ session: Session, page: Int) async throws -> MediaPage {
+        switch session {
+        case .feed:
+            return try await repository.curated(page: page)
+        case .search:
+            return try await repository.search(query: trimmedQuery, page: page)
+        }
+    }
+
+    private func modify(_ session: Session, _ update: (inout PagingState) -> Void) {
+        switch session {
+        case .feed: update(&feed)
+        case .search: update(&search)
+        }
+    }
+
+    // Pexels repeats the same photo id across pages
+    // ForEach requires unique ids
+    private static func unique(_ items: [MediaItem], existing: [MediaItem] = []) -> [MediaItem] {
+        var seen = Set(existing.map(\.id))
+        var result = existing
+        for item in items where seen.insert(item.id).inserted {
+            result.append(item)
+        }
+        return result
     }
 }

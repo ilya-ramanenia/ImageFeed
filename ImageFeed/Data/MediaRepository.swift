@@ -6,5 +6,6 @@
 //
 
 protocol MediaRepository {
-    func loadFeed() async throws -> [MediaItem]
+    func curated(page: Int) async throws -> MediaPage
+    func search(query: String, page: Int) async throws -> MediaPage
 }

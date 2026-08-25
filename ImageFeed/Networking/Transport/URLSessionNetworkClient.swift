@@ -7,8 +7,6 @@
 
 import Foundation
 
-// TODO: Implement simple retry for a specific kinds of errors
-
 final class URLSessionNetworkClient: NetworkClient {
     private let session: URLSession
 
