@@ -73,6 +73,9 @@ struct FeedView: View {
                     .onAppear { viewModel.onItemAppear(item, in: session) }
                 }
             }
+#if DEBUG
+            .launchScrollTargets()
+#endif
             .padding(8)
 
             if state.isLoadingMore {
@@ -83,6 +86,9 @@ struct FeedView: View {
             }
         }
         .refreshable { await viewModel.reload(session) }
+#if DEBUG
+        .launchScroll(enabled: session == .feed, items: { viewModel.feed.items })
+#endif
     }
 
     private func errorState(_ session: FeedViewModel.Session) -> some View {

@@ -6,6 +6,8 @@
 //
 
 import Nuke
+import os
+import Foundation
 
 struct AppContainer {
     let mediaRepository: MediaRepository
@@ -14,6 +16,14 @@ struct AppContainer {
         // default pipeline: HTTP URLCache on Nuke's session, not URLSession.shared
 #if DEBUG
         ImagePipeline.Configuration.isSignpostLoggingEnabled = true
+#endif
+#if DEBUG
+        if AppConfig.clearCachesOnLaunch {
+            ImagePipeline.shared.cache.removeAll()
+            DataLoader.sharedUrlCache.removeAllCachedResponses()
+            URLCache.shared.removeAllCachedResponses()
+            AppLog.image.debug("caches cleared")
+        }
 #endif
 
         let networkClient = URLSessionNetworkClient()

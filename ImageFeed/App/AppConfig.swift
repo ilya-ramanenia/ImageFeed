@@ -27,6 +27,14 @@ enum AppConfig {
     // Nuke pipeline still has its own data queue (6) for visible cells
     static let imagePrefetchConcurrent = 2
 
+    // wipe disk + memory on launch so a test starts clean
+#if DEBUG
+    static let clearCachesOnLaunch = true
+    // one of these, not both. nil = off
+    static let hardSyntheticScroll: TimeInterval? = nil // ran tests with value 2
+    static let longFingerScroll: TimeInterval? = nil // ran tests with value 5
+#endif
+
     static var apiKey: String {
         guard let value = Bundle.main.object(forInfoDictionaryKey: "PEXELS_API_KEY") as? String,
               !value.isEmpty else {
