@@ -31,6 +31,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		571AC7AF303F833F00BA6A34 /* Testlog.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Testlog.md; sourceTree = "<group>"; };
 		575ABCFF303CCF4D0051E790 /* ImageFeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ImageFeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		575ABD0C303CCF4F0051E790 /* ImageFeedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ImageFeedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		575ABD16303CCF500051E790 /* ImageFeedUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ImageFeedUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -104,6 +105,7 @@
 				575ABD0F303CCF4F0051E790 /* ImageFeedTests */,
 				575ABD19303CCF500051E790 /* ImageFeedUITests */,
 				575ABD00303CCF4D0051E790 /* Products */,
+				571AC7AF303F833F00BA6A34 /* Testlog.md */,
 				575ABD29303CD0A70051E790 /* Worklog.md */,
 				575ABD54303CDC200051E790 /* Config */,
 			);

@@ -111,6 +111,11 @@ final class FeedViewModel: ObservableObject {
                 $0.page = next
                 $0.hasMore = mediaPage.hasMore
             }
+            // keep prefetch for the last page (user may still be there), drop the rest
+            let leftover = Array(current.items.dropLast(AppConfig.feedPageSize))
+            if !leftover.isEmpty {
+                imagePrefetcher.stop(leftover)
+            }
             imagePrefetcher.prefetch(mediaPage.items)
             AppLog.feed.debug("\(String(describing: session), privacy: .public) page \(next, privacy: .public) +\(mediaPage.items.count, privacy: .public)")
         } catch is CancellationError {

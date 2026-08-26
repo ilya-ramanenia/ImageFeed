@@ -33,5 +33,5 @@ struct PexelsPhoto: Decodable {
 
 struct PexelsPhotoSource: Decodable {
     let medium: String
-    let large: String
+    let large2x: String
 }

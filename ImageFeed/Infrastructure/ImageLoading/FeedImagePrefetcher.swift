@@ -15,13 +15,18 @@ import os
 // we decode the small image now so the cell is not gray
 // the queue is small and low priority so on-screen cells go first
 // if a cell needs the same photo, it joins this download and goes first
-// stop() drops prefetch we started. a cell still on screen keeps its download
+// stop() drops all prefetch we started. stop(items) drops that batch
+// a cell still on screen keeps its download
 final class FeedImagePrefetcher {
     private let prefetcher = ImagePrefetcher(destination: .memoryCache, maxConcurrentRequestCount: AppConfig.imagePrefetchConcurrent)
 
     func prefetch(_ items: [MediaItem]) {
         AppLog.image.debug("prefetch \(items.count, privacy: .public)")
         prefetcher.startPrefetching(with: items.map(ImageRequests.grid))
+    }
+
+    func stop(_ items: [MediaItem]) {
+        prefetcher.stopPrefetching(with: items.map(ImageRequests.grid))
     }
 
     func stop() {

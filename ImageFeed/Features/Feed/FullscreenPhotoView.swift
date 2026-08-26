@@ -9,7 +9,7 @@ import NukeUI
 import SwiftUI
 import UIKit
 
-private let fullscreenSpinnerDelay = Duration.milliseconds(400)
+private let fullscreenSpinnerDelay = Duration.milliseconds(800)
 
 struct FullscreenPhotoView: View {
     let item: MediaItem
@@ -19,7 +19,7 @@ struct FullscreenPhotoView: View {
     var body: some View {
         LazyImage(request: ImageRequests.fullscreen(item), transaction: Transaction(animation: .easeOut(duration: 0.25))) { state in
             ZStack {
-                // cell bitmap, already in memory — large fades in on top
+                // cell bitmap, already in memory — large2x fades in on top
                 if let preview = ImageRequests.cachedGridImage(item) {
                     Image(uiImage: preview).resizable().scaledToFit()
                 }

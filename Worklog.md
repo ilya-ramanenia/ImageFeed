@@ -1,5 +1,29 @@
 Decisions, considerations and todo
 
+# Iteration 4 - Tests / tweaks
+
+ One knob at a time. Test notes in Testlog.md
+
+Made:
+- fullscreen src.large → src.large2x. file was too small on a 3x phone
+- fullscreen spinner 400ms → 800ms
+- DEBUG: clearCachesOnLaunch wipes Nuke + URLSession caches on start
+- DEBUG: one launch scroll, once per process, iOS 18+. hardSyntheticScroll pins to the bottom, longFingerScroll is a constant-speed drag via scrollTo(id). mutually exclusive. LaunchScroll lives in Debug/
+- that harness is on debug/measure-tools, not in this tree
+- loadMore drops image prefetch older than the last page, then prefetches the new page. kept, new baseline
+- kept imagePrefetchConcurrent = 2 after consideration
+
+Todo, device:
+
+- memory peaks: cold start, hard scroll, after settle. Allocations
+- main thread: scroll and decode. Time Profiler / Hitches, not Simulator
+- same url again after scroll back: disk or memory, not net
+- leftover prefetch drop: kept. new baseline
+- search: feed list and scroll still there
+- fullscreen: cell bitmap first, spinner only if large2x is slow (800ms)
+- pull to refresh / reload: old prefetch gone
+- stutter vs gray: gray on a hard scroll is still ok, hitch is not
+
 # Iteration 3
 
 Image pipeline, cache, simple fullscreen.
