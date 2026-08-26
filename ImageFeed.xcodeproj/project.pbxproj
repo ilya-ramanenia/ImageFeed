@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		575ABD55303CDC200051E790 /* Secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 575ABD53303CDC200051E790 /* Secrets.xcconfig */; };
 		575ABD56303CDC200051E790 /* Config.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 575ABD52303CDC200051E790 /* Config.xcconfig */; };
+		A11ABD70303E10000051E790 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = A11ABD71303E10000051E790 /* Nuke */; };
+		A11ABD72303E10000051E790 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = A11ABD73303E10000051E790 /* NukeUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +75,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A11ABD70303E10000051E790 /* Nuke in Frameworks */,
+				A11ABD72303E10000051E790 /* NukeUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -144,6 +148,8 @@
 			);
 			name = ImageFeed;
 			packageProductDependencies = (
+				A11ABD71303E10000051E790 /* Nuke */,
+				A11ABD73303E10000051E790 /* NukeUI */,
 			);
 			productName = ImageFeed;
 			productReference = 575ABCFF303CCF4D0051E790 /* ImageFeed.app */;
@@ -227,6 +233,9 @@
 			);
 			mainGroup = 575ABCF6303CCF4D0051E790;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A11ABD74303E10000051E790 /* XCRemoteSwiftPackageReference "Nuke" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 575ABD00303CCF4D0051E790 /* Products */;
 			projectDirPath = "";
@@ -618,6 +627,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A11ABD74303E10000051E790 /* XCRemoteSwiftPackageReference "Nuke" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kean/Nuke";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.8.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A11ABD71303E10000051E790 /* Nuke */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A11ABD74303E10000051E790 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = Nuke;
+		};
+		A11ABD73303E10000051E790 /* NukeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A11ABD74303E10000051E790 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeUI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 575ABCF7303CCF4D0051E790 /* Project object */;
 }

@@ -31,6 +31,10 @@ struct FeedView: View {
             .navigationTitle("Feed")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $viewModel.query)
+            .navigationDestination(for: MediaItem.self) { item in
+                // system push. zoom is iOS 18, not this pass
+                FullscreenPhotoView(item: item)
+            }
         }
         .task {
             await viewModel.loadFeedIfNeeded()
@@ -62,8 +66,11 @@ struct FeedView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(state.items) { item in
-                    FeedCell(item: item)
-                        .onAppear { viewModel.onItemAppear(item, in: session) }
+                    NavigationLink(value: item) {
+                        FeedCell(item: item)
+                    }
+                    .buttonStyle(.plain)
+                    .onAppear { viewModel.onItemAppear(item, in: session) }
                 }
             }
             .padding(8)
@@ -75,7 +82,7 @@ struct FeedView: View {
                 errorState(session)
             }
         }
-        .refreshable { await viewModel.load(session) }
+        .refreshable { await viewModel.reload(session) }
     }
 
     private func errorState(_ session: FeedViewModel.Session) -> some View {

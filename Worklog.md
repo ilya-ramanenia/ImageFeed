@@ -1,6 +1,27 @@
-# Decisions, considerations and todo
+Decisions, considerations and todo
 
-## Iteration 2
+# Iteration 3
+
+Image pipeline, cache, simple fullscreen.
+
+- thumbnail under the cell, prefetch the next batch, JSON pages in reserve
+- better a gray cell on an absurd jump than warming the whole catalog
+- a stutter is worse than a gray hole
+- src.medium / src.large — download. ThumbnailOptions — decode size (not Resize after a full bitmap)
+- after a page, ImagePrefetcher (2, .low for every batch). LazyImage is higher and coalesces. no per-page priority
+- fullscreen: cell bitmap first, fade in large. spinner after 400ms, tap retries
+
+Current caches:
+
+Nuke default, two stores. limits still Nuke defaults - we are good with them for now.
+- disk: HTTP URLCache on Nuke's own session (JPEG)
+- memory: decoded thumbnails (ImageCache)
+
+JSON (pages) uses URLSession's cache, not the image path.
+
+Gray cells rare on current setup is expected - will tweak during testing.
+
+# Iteration 2
 
 Page loading and search as a second session. Fullscreen, image pipeline and cache are out of this iteration.
 
@@ -11,6 +32,7 @@ Page loading and search as a second session. Fullscreen, image pipeline and cach
 - do not build a scheduler around pages
 - keep a buffer (at least 2 pages), request the next when about one page remains
 - spinner at the bottom is a fallback for a fast fling, not the load trigger
+- ForEach needs unique row ids, not unique photos. id is page-index. Pexels can repeat a photo on the same page, we show both
 
 Images are the opposite: heavy, the useful set changes with scroll. Prefetch, cancel and priority belong there — not in this iteration.
 
@@ -19,19 +41,18 @@ Images are the opposite: heavy, the useful set changes with scroll. Prefetch, ca
 - curated feed and search are two paging sessions
 - starting search must not reset the feed list or its scroll offset
 - feed grid stays mounted and hidden, search is disposable, not a tab
-- Pexels can repeat the same photo id across pages, the on-screen list must be unique by id
 
 ### Decoding / downsampling
 
 Download size and decode size are different problems — not thought through in iteration 1.
 
-- `src.*` is what we download
+- src.* is what we download
 - decode size is what we keep in RAM
 - downsample-at-decode is a candidate when the file is larger than the cell
 - upsampling a smaller file only costs memory
 
 Decisions to make:
-- which `src.*` for grid vs fullscreen
+- which src.* for grid vs fullscreen
 - whether to downsample, and to what size
 - measure on Instruments before locking cache limits
 
@@ -40,7 +61,9 @@ Decisions to make:
 - custom ImageLoader is no longer the default for this timebox
 - a library is justified for decode, coalesce, memory+disk, cancel
 - we still own: page buffer, search session, prefetch policy (visible vs upcoming), Instruments
-- `LazyImage` is NukeUI, not the decoder, resize lives in `ImagePipeline` + processors
+- LazyImage is NukeUI, not the decoder, resize lives in ImagePipeline + processors
+
+# Iteration 1
 
 ## Focus
 
@@ -140,7 +163,7 @@ Decisions to make:
 - performance profiling and tuning
 - cache prewarming
 - keep performance-related parameters configurable
-- decoding size vs download size
+- after tests: nearer unread image page above leftover of the previous batch (one ImagePrefetcher cannot mix priorities)
 
 ## Future / Production Considerations
 

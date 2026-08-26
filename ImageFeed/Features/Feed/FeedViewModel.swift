@@ -5,8 +5,9 @@
 //  Created by ilya Ramanenia on 24/08/2026.
 //
 
-import Foundation
 import Combine
+import Foundation
+import os
 
 // wait until typing pauses, not every keystroke
 private let searchDebounceDelay = Duration.milliseconds(400)
@@ -38,6 +39,7 @@ final class FeedViewModel: ObservableObject {
     }
 
     private let repository: MediaRepository
+    private let imagePrefetcher = FeedImagePrefetcher()
 
     init(repository: MediaRepository) {
         self.repository = repository
@@ -49,21 +51,24 @@ final class FeedViewModel: ObservableObject {
 
     func loadFeedIfNeeded() async {
         guard feed.items.isEmpty, !feed.isLoading else { return }
-        await load(.feed)
+        await reload(.feed)
     }
 
     func onQueryChanged() async {
         // empty query: keep the feed, drop search
         guard isSearching else {
+            imagePrefetcher.stop()
             search = PagingState()
             return
         }
         try? await Task.sleep(for: searchDebounceDelay)
         guard !Task.isCancelled else { return }
-        await load(.search)
+        await reload(.search)
     }
 
-    func load(_ session: Session) async {
+    func reload(_ session: Session) async {
+        // new list. old prefetch is for photos we are about to drop
+        imagePrefetcher.stop()
         modify(session) {
             $0.isLoading = true
             $0.error = nil
@@ -72,11 +77,13 @@ final class FeedViewModel: ObservableObject {
         do {
             let mediaPage = try await fetch(session, page: 1)
             modify(session) {
-                $0.items = Self.unique(mediaPage.items)
+                $0.items = mediaPage.items
                 $0.page = 1
                 $0.hasMore = mediaPage.hasMore
                 $0.isLoading = false
             }
+            imagePrefetcher.prefetch(mediaPage.items)
+            AppLog.feed.debug("\(String(describing: session), privacy: .public) page 1 items=\(mediaPage.items.count, privacy: .public)")
             await fillAhead(session)
         } catch is CancellationError {
             modify(session) { $0.isLoading = false }
@@ -85,6 +92,7 @@ final class FeedViewModel: ObservableObject {
                 $0.isLoading = false
                 $0.error = error
             }
+            AppLog.feed.error("\(String(describing: session), privacy: .public) page 1 failed \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -95,25 +103,28 @@ final class FeedViewModel: ObservableObject {
         modify(session) { $0.isLoadingMore = true }
         defer { modify(session) { $0.isLoadingMore = false } }
 
+        let next = current.page + 1
         do {
-            let next = current.page + 1
             let mediaPage = try await fetch(session, page: next)
             modify(session) {
-                $0.items = Self.unique(mediaPage.items, existing: $0.items)
+                $0.items.append(contentsOf: mediaPage.items)
                 $0.page = next
                 $0.hasMore = mediaPage.hasMore
             }
+            imagePrefetcher.prefetch(mediaPage.items)
+            AppLog.feed.debug("\(String(describing: session), privacy: .public) page \(next, privacy: .public) +\(mediaPage.items.count, privacy: .public)")
         } catch is CancellationError {
             return
         } catch {
             modify(session) { $0.error = error }
+            AppLog.feed.error("\(String(describing: session), privacy: .public) page \(next, privacy: .public) failed \(error.localizedDescription, privacy: .public)")
         }
     }
 
     func retry(_ session: Session) async {
         modify(session) { $0.error = nil }
         if state(for: session).items.isEmpty {
-            await load(session)
+            await reload(session)
         } else {
             await loadMore(session)
         }
@@ -159,16 +170,5 @@ final class FeedViewModel: ObservableObject {
         case .feed: update(&feed)
         case .search: update(&search)
         }
-    }
-
-    // Pexels repeats the same photo id across pages
-    // ForEach requires unique ids
-    private static func unique(_ items: [MediaItem], existing: [MediaItem] = []) -> [MediaItem] {
-        var seen = Set(existing.map(\.id))
-        var result = existing
-        for item in items where seen.insert(item.id).inserted {
-            result.append(item)
-        }
-        return result
     }
 }

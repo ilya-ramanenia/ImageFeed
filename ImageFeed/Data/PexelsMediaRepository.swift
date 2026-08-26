@@ -25,12 +25,11 @@ final class PexelsMediaRepository: MediaRepository {
     }
 
     private func makePage(from response: PexelsResponse) -> MediaPage {
-        let items = response.photos.compactMap { photo -> MediaItem? in
-            // `medium` is a network choice (bytes)
-            // decode size is a later, separate choice
-            // TODO: keep large URL for fullscreen; grid may still use medium
-            guard let url = URL(string: photo.src.medium) else { return nil }
-            return MediaItem(id: photo.id, imageURL: url, alt: photo.alt ?? "", width: photo.width, height: photo.height)
+        let items = response.photos.enumerated().compactMap { index, photo -> MediaItem? in
+            // medium is the grid file, large is fullscreen
+            guard let grid = URL(string: photo.src.medium) else { return nil }
+            let fullscreen = URL(string: photo.src.large) ?? grid
+            return MediaItem(id: "\(response.page)-\(index)", gridURL: grid, fullscreenURL: fullscreen, alt: photo.alt ?? "", width: photo.width, height: photo.height)
         }
 
         return MediaPage(items: items, hasMore: response.photos.count == pageSize)

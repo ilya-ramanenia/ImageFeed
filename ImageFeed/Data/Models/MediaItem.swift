@@ -7,15 +7,17 @@
 
 import Foundation
 
-struct MediaItem: Identifiable {
-    let id: Int
-    // TODO: split grid vs fullscreen URLs when the image pipeline lands
-    let imageURL: URL
+struct MediaItem: Identifiable, Hashable {
+    // ForEach row id. Pexels can repeat a photo on the same page
+    // page-index is the row. photo id can repeat
+    let id: String
+    let gridURL: URL
+    let fullscreenURL: URL
     let alt: String
     let width: Int
     let height: Int
 
-    // layout uses original width/height so the cell doesn't jump when the bitmap arrives
+    // cell height comes from the photo size, so the row doesn't jump when the image loads
     var aspectRatio: Double {
         guard width > 0, height > 0 else { return 1 }
         return Double(width) / Double(height)

@@ -5,6 +5,7 @@
 //  Created by ilya Ramanenia on 25/08/2026.
 //
 
+import NukeUI
 import SwiftUI
 
 struct FeedCell: View {
@@ -12,15 +13,14 @@ struct FeedCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // TODO: replace AsyncImage with Nuke LazyImage + downsample to cell pixel size
-            AsyncImage(url: item.imageURL) { phase in
-                switch phase {
-                case .success(let image):
+            LazyImage(request: ImageRequests.grid(item)) { state in
+                if let image = state.image {
                     image.resizable().scaledToFill()
-                default:
+                } else {
                     Color.secondary.opacity(0.12)
                 }
             }
+            .logLoad(id: item.id)
             .aspectRatio(item.aspectRatio, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 12))
 

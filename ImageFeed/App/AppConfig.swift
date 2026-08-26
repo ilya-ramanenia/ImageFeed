@@ -5,13 +5,27 @@
 //  Created by ilya Ramanenia on 24/08/2026.
 //
 
-import Foundation
+import UIKit
 
 enum AppConfig {
-    // metadata is cheap: keep a buffer so the page spinner almost never shows
+    // load extra pages ahead so the spinner at the bottom almost never shows
     static let feedPageSize = 30
     static let minLoadedPages = 2
-    // TODO: after Instruments, expose image pipeline knobs (downsample size, cache limits, max concurrent)
+
+    // two columns, 8pt around the grid and 8pt between cells
+    // estimated from the screen, not measured from a cell
+    // decode at cell width. we drop this if memory is high
+    static var gridImageWidth: CGFloat {
+        (UIScreen.main.bounds.width - 24) / 2
+    }
+
+    static var fullscreenImageWidth: CGFloat {
+        UIScreen.main.bounds.width
+    }
+
+    // in-flight prefetch image loads, not threads. Nuke default 2
+    // Nuke pipeline still has its own data queue (6) for visible cells
+    static let imagePrefetchConcurrent = 2
 
     static var apiKey: String {
         guard let value = Bundle.main.object(forInfoDictionaryKey: "PEXELS_API_KEY") as? String,
