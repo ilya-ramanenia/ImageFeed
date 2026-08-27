@@ -10,6 +10,7 @@ import SwiftUI
 
 struct FeedCell: View {
     let item: MediaItem
+    var zoom: Namespace.ID
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -23,6 +24,7 @@ struct FeedCell: View {
             .logLoad(id: item.id)
             .aspectRatio(item.aspectRatio, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 12))
+            .zoomSource(id: item.id, in: zoom)
 
             Text(item.alt)
                 .font(.caption)

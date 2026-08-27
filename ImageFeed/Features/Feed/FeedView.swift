@@ -9,6 +9,7 @@ import SwiftUI
 
 struct FeedView: View {
     @StateObject private var viewModel: FeedViewModel
+    @Namespace private var zoom
 
     init(viewModel: FeedViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -32,8 +33,8 @@ struct FeedView: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $viewModel.query)
             .navigationDestination(for: MediaItem.self) { item in
-                // system push. zoom is iOS 18, not this pass
                 FullscreenPhotoView(item: item)
+                    .zoomTransition(id: item.id, in: zoom)
             }
         }
         .task {
@@ -67,7 +68,7 @@ struct FeedView: View {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(state.items) { item in
                     NavigationLink(value: item) {
-                        FeedCell(item: item)
+                        FeedCell(item: item, zoom: zoom)
                     }
                     .buttonStyle(.plain)
                     .onAppear { viewModel.onItemAppear(item, in: session) }
@@ -95,5 +96,26 @@ struct FeedView: View {
         }
         .frame(maxWidth: .infinity)
         .padding()
+    }
+}
+
+extension View {
+    // system zoom from the cell. same id + namespace. iOS 16 is a push
+    @ViewBuilder
+    func zoomSource(id: String, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            matchedTransitionSource(id: id, in: namespace)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func zoomTransition(id: String, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            navigationTransition(.zoom(sourceID: id, in: namespace))
+        } else {
+            self
+        }
     }
 }
