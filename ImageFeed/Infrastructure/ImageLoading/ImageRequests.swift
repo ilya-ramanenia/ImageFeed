@@ -15,6 +15,8 @@ import UIKit
 
 enum ImageRequests {
     
+    // MARK: - Size contracts
+    
     static func grid(_ item: MediaItem) -> ImageRequest {
         ImageRequest(url: item.gridURL, userInfo: thumbnail(width: AppConfig.gridImageWidth, aspectRatio: item.aspectRatio))
     }
@@ -29,6 +31,9 @@ enum ImageRequests {
     static func cachedGridImage(_ item: MediaItem) -> UIImage? {
         ImagePipeline.shared.cache[grid(item)]?.image
     }
+    
+    
+    // MARK: - Private
 
     // decode size for Nuke ThumbnailOptions
     private static func thumbnail(width: CGFloat, aspectRatio: Double) -> [ImageRequest.UserInfoKey: Any] {

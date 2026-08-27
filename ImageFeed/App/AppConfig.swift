@@ -23,7 +23,7 @@ enum AppConfig {
         UIScreen.main.bounds.width
     }
 
-    // in-flight prefetch image loads, not threads. Nuke default 2
+    // image prefetch load slots. Nuke default 2 - this is confirmed as optimal value with my tests.
     // Nuke pipeline still has its own data queue (6) for visible cells
     static let imagePrefetchConcurrent = 2
 
