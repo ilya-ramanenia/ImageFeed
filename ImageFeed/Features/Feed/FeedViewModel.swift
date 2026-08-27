@@ -9,9 +9,6 @@ import Combine
 import Foundation
 import os
 
-// wait until typing pauses, not every keystroke
-private let searchDebounceDelay = Duration.milliseconds(400)
-
 @MainActor
 final class FeedViewModel: ObservableObject {
     enum Session {
@@ -39,10 +36,14 @@ final class FeedViewModel: ObservableObject {
     }
 
     private let repository: MediaRepository
-    private let imagePrefetcher = FeedImagePrefetcher()
+    private let imagePrefetcher: ImagePrefetching
+    // wait until typing pauses, not every keystroke
+    private let searchDebounceDelay: Duration
 
-    init(repository: MediaRepository) {
+    init(repository: MediaRepository, imagePrefetcher: ImagePrefetching = FeedImagePrefetcher(), searchDebounceDelay: Duration = .milliseconds(400)) {
         self.repository = repository
+        self.imagePrefetcher = imagePrefetcher
+        self.searchDebounceDelay = searchDebounceDelay
     }
 
     func state(for session: Session) -> PagingState {

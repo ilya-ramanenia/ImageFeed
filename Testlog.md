@@ -1,4 +1,4 @@
- # Testlog
+ # Testlog - performance and profiling
 
 Start baseline: a simple, reliable system - quality can be a bit low and not every resource has to be ready. that is fine.
 

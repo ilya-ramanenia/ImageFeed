@@ -11,7 +11,8 @@ Made:
 - DEBUG: one launch scroll, once per process, iOS 18+. hardSyntheticScroll pins to the bottom, longFingerScroll is a constant-speed drag via scrollTo(id). mutually exclusive. LaunchScroll lives in Debug/
 - that harness is on debug/measure-tools, not in this tree
 - loadMore drops image prefetch older than the last page, then prefetches the new page. kept, new baseline
-- kept imagePrefetchConcurrent = 2 after consideration
+- unit tests: repository mapping, two-page buffer, search leaves the feed, leftover prefetch drop
+- offline: not shipped. if we did last-seen pages: URLSession URLCache for JSON, returnCacheDataElseLoad when the live request fails. images already sit on Nuke's HTTP URLCache while still fresh. not the catalog, not search. Authorization + Cache-Control have to actually store the json — check headers before calling it offline
 
 Todo, device:
 

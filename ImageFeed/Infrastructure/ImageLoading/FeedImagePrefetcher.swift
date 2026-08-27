@@ -17,7 +17,13 @@ import os
 // if a cell needs the same photo, it joins this download and goes first
 // stop() drops all prefetch we started. stop(items) drops that batch
 // a cell still on screen keeps its download
-final class FeedImagePrefetcher {
+protocol ImagePrefetching: AnyObject {
+    func prefetch(_ items: [MediaItem])
+    func stop(_ items: [MediaItem])
+    func stop()
+}
+
+final class FeedImagePrefetcher: ImagePrefetching {
     private let prefetcher = ImagePrefetcher(destination: .memoryCache, maxConcurrentRequestCount: AppConfig.imagePrefetchConcurrent)
 
     func prefetch(_ items: [MediaItem]) {
